@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Korit Trips</title>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js" defer></script>
+    <style>
+        body { font-family: sans-serif; background: #f8f9fa; margin: 0; }
+        .container { max-width: 600px; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px #0001; }
+        .trip { margin-bottom: 1rem; padding: 1rem; background: #e9ecef; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .stops { margin-top: 2rem; }
+        .stop {
+            background: #f1f3f4;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            box-shadow: 0 1px 4px #0001;
+            transition: transform 0.25s cubic-bezier(.55,-0.04,.91,.94), box-shadow 0.2s;
+        }
+        .stop-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .stop-content { margin-top: 0.5rem; }
+        .drag-handle { cursor: grab; margin-right: 0.5rem; }
+        .add-btn { background: #007bff; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; }
+        .add-btn:hover { background: #0056b3; }
+        .trip-name { font-weight: bold; }
+        .trip-edit { margin-left: 0.5rem; }
+        .stop.moving {
+            box-shadow: 0 8px 24px #007bff33;
+            background: #e0eaff;
+            transition: box-shadow 0.2s, background 0.2s;
+        }
+        .delete-btn {
+            margin: 0.5rem;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container" x-data="tripsApp" x-init="renderStops()">
+    <template x-if="!selectedTrip">
+        <div>
+            <h2>Your Trips</h2>
+            <template x-for="trip in trips" :key="trip.id">
+                <div class="trip">
+                    <span class="trip-name" x-text="trip.name"></span>
+                    <button class="add-btn" @click="selectTrip(trip)">Open</button>
+                </div>
+            </template>
+            <button class="add-btn" @click="createTrip()">Create New Trip</button>
+        </div>
+    </template>
+    <template x-if="selectedTrip">
+        <div>
+            <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                <input type="text" x-model="selectedTrip.name" class="trip-name" style="font-size:1.2rem; flex:1;" />
+                <button class="add-btn trip-edit" @click="saveTripName()">Save Name</button>
+                <button class="add-btn trip-edit" @click="selectedTrip = null; renderStops();">Back</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem;">
+                <div style="display: flex; gap: 1rem;">
+                    <label style="flex:1; font-size:0.98rem; color:#333;">
+                        Vehicle
+                        <select id="trip-vehicle" style="margin-top:0.3rem; padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff; width:100%;">
+                            <option value="">Choose vehicle</option>
+                            <option value="CERISE">CERISE</option>
+                            <option value="Lusen">Lusen</option>
+                        </select>
+                    </label>
+                    <label style="flex:1; font-size:0.98rem; color:#333;">
+                        Purpose
+                        <select id="trip-purpose" style="margin-top:0.3rem; padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff; width:100%;">
+                            <option value="">Choose purpose</option>
+                            <option value="Chapter">Chapter</option>
+                            <option value="Private">Private</option>
+                        </select>
+                    </label>
+                </div>
+                <label style="font-size:0.98rem; color:#333;">
+                    Driver KTH-ID
+                    <input type="text" id="trip-driver" placeholder="kth-id" autocomplete="driver_kth-id" style="margin-top:0.3rem; padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff; width:100%;">
+                </label>
+            </div>
+            <div class="stops" id="stops-list">
+                <!-- Stops rendered by JS only -->
+            </div>
+            <button class="add-btn" @click="addStop()" x-text="selectedTrip.stops.length === 0 ? 'Add Start' : 'Add Stop'"></button>
+        </div>
+    </template>
+</div>
+<script>
+const tripsApp = {
+    trips: [
+        { id: 1, name: '2025-09-04', stops: [] }
+    ],
+    selectedTrip: null,
+    createTrip() {
+        const date = new Date().toISOString().slice(0,10);
+        const newTrip = { id: Date.now(), name: date, stops: [] };
+        this.trips.push(newTrip);
+        this.selectedTrip = newTrip;
+        setTimeout(() => this.renderStops(), 0);
+    },
+    selectTrip(trip) {
+        this.selectedTrip = trip;
+        setTimeout(() => this.renderStops(), 0);
+    },
+    saveTripName() {},
+    addStop() {
+        this.selectedTrip.stops.push({ id: Date.now(), text: '', open: true });
+        setTimeout(() => this.renderStops(), 0);
+    },
+    removeStop(idx) {
+        this.selectedTrip.stops.splice(idx, 1);
+        setTimeout(() => this.renderStops(), 0);
+    },
+    renderStops() {
+        const el = document.getElementById('stops-list');
+        if (!el || !this.selectedTrip) return;
+        el.innerHTML = '';
+        this.selectedTrip.stops.forEach((stop, idx) => {
+            // Ensure all fields exist
+            stop.location = stop.location || '';
+            stop.odometer = stop.odometer || '';
+            stop.errand = stop.errand || '';
+            stop.other = stop.other || '';
+            stop.refueling = stop.refueling || false;
+            stop.litre = stop.litre || '';
+            stop.krlitre = stop.krlitre || '';
+            stop.price = stop.price || '';
+            const stopDiv = document.createElement('div');
+            stopDiv.className = 'stop';
+            stopDiv.style.background = '#e0f0ff';
+            stopDiv.style.borderRadius = '6px';
+            stopDiv.style.boxShadow = '0 1px 8px #007bff11';
+            stopDiv.style.marginTop = '0.5rem';
+            stopDiv.innerHTML = `
+                <div class="stop-header">
+                    <span class="drag-handle" data-id="${stop.id}" style="font-size:1.3rem; color:#007bff;">&#x2630;</span>
+                    <span style="margin-left:1rem; color:#888; font-size:0.98rem; font-weight:400;">${!stop.open && stop.location ? stop.location : ''}</span>
+                    <span style="font-weight:600; font-size:1.1rem;">Stop ${idx + 1}</span>
+                </div>
+                <div class="stop-content" style="display:${stop.open ? 'block' : 'none'}; position: relative; padding-bottom: 2.5rem;">
+                    <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem;">
+                        <label style="display:flex; flex-direction:column; font-size:0.95rem; color:#333;">
+                            Location
+                            <input type="text" class="stop-location" placeholder="Location" autocomplete="on" list="location-suggestions" style="margin-top:0.3rem; padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff;" value="${stop.location}">
+                            <datalist id="location-suggestions">
+                                <option value="META">
+                            </datalist>
+                        </label>
+                        <label style="display:flex; flex-direction:column; font-size:0.95rem; color:#333;">
+                            Odometer
+                            <input type="number" inputmode="numeric" pattern="[0-9]*" class="stop-odometer" placeholder="the number on the dashboard (km)" style="margin-top:0.3rem; padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff;" value="${stop.odometer}">
+                        </label>
+                        <label style="display:flex; flex-direction:column; font-size:0.95rem; color:#333;">
+                            Errand
+                            <input type="text" class="stop-errand" placeholder="what the car was used for" style="margin-top:0.3rem; padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff;" value="${stop.errand}">
+                        </label>
+                        <label style="display:flex; flex-direction:column; font-size:0.95rem; color:#333;">
+                            Other
+                            <input type="text" class="stop-other" placeholder="damages or things we should know about" style="margin-top:0.3rem; padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff;" value="${stop.other}">
+                        </label>
+                        <label style="display:flex; align-items:center; font-size:0.98rem; color:#007bff; font-weight:500;">
+                            <input type="checkbox" class="stop-refueling" style="accent-color:#007bff; width:1.2rem; height:1.2rem; margin-right:0.5rem;" ${stop.refueling ? 'checked' : ''}>
+                            Refueling
+                        </label>
+                        <div class="refuel-extra" style="${stop.refueling ? 'display:flex; flex-direction:column; gap:1rem; margin-top:1rem; padding-left:1.5rem;' : 'display:none;'}">
+                            <div style="display:flex; align-items:center; gap:1rem; width:100%;">
+                                <span style="font-size:0.95rem; color:#333; min-width:60px;">Litre</span>
+                                <input type="number" step="any" min="0" class="stop-litre" style="padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff; width:100%;">
+                            </div>
+                            <div style="display:flex; align-items:center; gap:1rem; width:100%;">
+                                <span style="font-size:0.95rem; color:#333; min-width:60px;">Kr/litre</span>
+                                <input type="number" step="any" min="0" class="stop-krlitre" style="padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff; width:100%;">
+                            </div>
+                            <div style="display:flex; align-items:center; gap:1rem; width:100%;">
+                                <span style="font-size:0.95rem; color:#333; min-width:60px;">Price</span>
+                                <input type="number" step="any" min="0" class="stop-price" style="padding:0.5rem; border-radius:4px; border:1px solid #dde; background:#fff; width:100%;">
+                            </div>
+                        </div>
+                    </div>
+                    <div style="position: absolute; left: 0; bottom: 0;">
+                        <button class="add-btn delete-btn" style="background:#dc3545; border-radius:4px; font-size:0.95rem; padding:0.4rem 1.1rem;">Delete</button>
+                    </div>
+                </div>
+            `;
+            stopDiv.querySelector('.delete-btn').onclick = () => {
+                this.removeStop(idx);
+            };
+            stopDiv.querySelector('.stop-header').onclick = (e) => {
+                if (e.target.tagName === 'BUTTON') return;
+                stop.open = !stop.open;
+                this.renderStops();
+            };
+            stopDiv.querySelector('.stop-location').oninput = (e) => {
+                stop.location = e.target.value;
+            };
+            stopDiv.querySelector('.stop-odometer').oninput = (e) => {
+                stop.odometer = e.target.value;
+            };
+            stopDiv.querySelector('.stop-errand').oninput = (e) => {
+                stop.errand = e.target.value;
+            };
+            stopDiv.querySelector('.stop-other').oninput = (e) => {
+                stop.other = e.target.value;
+            };
+            stopDiv.querySelector('.stop-refueling').onchange = (e) => {
+                stop.refueling = e.target.checked;
+                this.renderStops();
+            };
+            stopDiv.querySelector('.stop-litre')?.addEventListener('input', (e) => {
+                stop.litre = e.target.value;
+            });
+            stopDiv.querySelector('.stop-krlitre')?.addEventListener('input', (e) => {
+                stop.krlitre = e.target.value;
+            });
+            stopDiv.querySelector('.stop-price')?.addEventListener('input', (e) => {
+                stop.price = e.target.value;
+            });
+            el.appendChild(stopDiv);
+        });
+        this.initSortable();
+    },
+    initSortable() {
+        const el = document.getElementById('stops-list');
+        if (!el || !this.selectedTrip) return;
+        if (el._sortable) el._sortable.destroy();
+        el._sortable = Sortable.create(el, {
+            handle: '.drag-handle',
+            animation: 300, // Smooth animation duration
+            direction: 'vertical',
+            ghostClass: '', // No ghost
+            chosenClass: 'sortable-chosen',
+            dragClass: 'sortable-drag',
+            fallbackOnBody: false,
+            forceFallback: false,
+            onStart: function (evt) {
+                evt.item.classList.add('moving');
+            },
+            onEnd: evt => {
+                evt.item.classList.remove('moving');
+                const stops = this.selectedTrip.stops;
+                if (evt.oldIndex !== evt.newIndex) {
+                    const [moved] = stops.splice(evt.oldIndex, 1);
+                    stops.splice(evt.newIndex, 0, moved);
+                    this.renderStops();
+                }
+            }
+        });
+    }
+};
+</script>
+</body>
+</html>
