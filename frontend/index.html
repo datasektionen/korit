@@ -42,14 +42,18 @@
 <div class="container" x-data="tripsApp" x-init="renderStops()">
     <template x-if="!selectedTrip">
         <div>
+            <button class="add-btn" style="width:100%; margin-bottom:1.2rem; font-size:1.08rem; font-weight:500;" @click="createTrip()">Create New Trip</button>
             <h2>Your Trips</h2>
-            <template x-for="trip in trips" :key="trip.id">
-                <div class="trip">
-                    <span class="trip-name" x-text="trip.name"></span>
-                    <button class="add-btn" @click="selectTrip(trip)">Open</button>
+            <template x-for="trip in trips.slice().sort((a, b) => b.id - a.id)" :key="trip.id">
+                <div class="trip" @click="selectTrip(trip)" style="cursor:pointer; background:#007bff; color:#fff; border:none; box-shadow:0 1px 4px #007bff22; border-radius:6px; padding:1rem; margin-bottom:1rem; font-size:1.08rem; font-weight:500; display:flex; align-items:center; justify-content:center; transition:background 0.2s, box-shadow 0.2s;"
+                    @mouseover="event.currentTarget.style.background='#0056b3'; event.currentTarget.style.boxShadow='0 2px 8px #007bff44'"
+                    @mouseout="event.currentTarget.style.background='#007bff'; event.currentTarget.style.boxShadow='0 1px 4px #007bff22'"
+                    @mousedown="event.currentTarget.style.background='#003d80'"
+                    @mouseup="event.currentTarget.style.background='#0056b3'"
+                >
+                    <span class="trip-name" x-text="trip.name" style="color:inherit;"></span>
                 </div>
             </template>
-            <button class="add-btn" @click="createTrip()">Create New Trip</button>
         </div>
     </template>
     <template x-if="selectedTrip">
@@ -86,7 +90,7 @@
             <div class="stops" id="stops-list">
                 <!-- Stops rendered by JS only -->
             </div>
-            <button class="add-btn" @click="addStop()" x-text="selectedTrip.stops.length === 0 ? 'Add Start' : 'Add Stop'"></button>
+            <button class="add-btn" @click="addStop()" x-text="selectedTrip.stops.length === 0 ? 'Add Start' : 'Add Stop'" style="width:100%; margin-top:0.5rem; background:#e0f0ff; border-radius:6px; box-shadow:0 1px 8px #007bff11; padding:0.7rem 0; font-size:1.08rem; font-weight:500; border:1px solid #dde; color:#007bff;">Add Stop</button>
         </div>
     </template>
 </div>
@@ -139,8 +143,8 @@ const tripsApp = {
             stopDiv.innerHTML = `
                 <div class="stop-header">
                     <span class="drag-handle" data-id="${stop.id}" style="font-size:1.3rem; color:#007bff;">&#x2630;</span>
-                    <span style="margin-left:1rem; color:#888; font-size:0.98rem; font-weight:400;">${!stop.open && stop.location ? stop.location : ''}</span>
-                    <span style="font-weight:600; font-size:1.1rem;">Stop ${idx + 1}</span>
+                    <span style="margin-left:1rem; color:#111; font-size:1.08rem; font-weight:600;">${stop.location}</span>
+                    <span style="font-weight:600; font-size:1.1rem; color:#888;">Stop ${idx + 1}</span>
                 </div>
                 <div class="stop-content" style="display:${stop.open ? 'block' : 'none'}; position: relative; padding-bottom: 2.5rem;">
                     <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem;">
