@@ -1,0 +1,15 @@
+body { font-family: sans-serif; background: #f8f9fa; margin: 0; }
+.container { max-width: 600px; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px #0001; }
+.primary { background:#007bff; color:#fff; border:none; padding:0.6rem 1rem; border-radius:6px; cursor:pointer; }
+.primary:hover { background:#0056b3; }
+.secondary { background:#6c757d; color:#fff; border:none; padding:0.6rem 1rem; border-radius:6px; cursor:pointer; }
+.secondary:hover { background:#545b62; }
+.danger { background:#dc3545; color:#fff; border:none; padding:0.4rem .9rem; cursor:pointer; }
+.danger:hover { background:#b52a36; }
+.full { width:100%; }
+.trip-button { background:#007bff; color:#fff; border:none; box-shadow:0 1px 4px #007bff22; border-radius:6px; padding:1rem; margin-bottom:1rem; font-size:1.08rem; font-weight:500; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .2s, box-shadow .2s; }
+.trip-button:hover { background:#0056b3; box-shadow:0 2px 8px #007bff44; }
+.stops { margin-top: 2rem; }
+.stop { background:#e0f0ff; border-radius:6px; box-shadow:0 1px 8px #007bff11; margin-top:.5rem; padding:1rem; }
+.stop-header { display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+.stop-content { margin-top:.5rem; }
