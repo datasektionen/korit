@@ -1,0 +1,11 @@
+pub mod create_slide_group;
+pub mod home;
+pub mod not_found;
+pub mod screen_feed;
+pub mod slide_group;
+pub mod admin_cars_view;
+pub mod admin_trips_view;
+pub mod edit_trip;
+pub mod past_trips;
+pub mod trip_home;
+pub mod trip_layout;
